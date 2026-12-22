@@ -94,6 +94,7 @@ input[type=text],input[type=password],input[type=number]{font-family:inherit}
     <div style="margin-top:14px"><button onclick="menuStep(2)" style="background:#fff;color:#b45309;border:3px solid #f59e0b;box-shadow:none">← 上一步</button></div>
    </div>
    <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button onclick="openHelp()" style="background:#16a34a">📖 玩法介绍</button>
     <button onclick="openShop()" style="background:#7c3aed">🛒 积分商城（<span id="menuPoints">0</span>分）</button>
     <button onclick="openDaily()" style="background:#0891b2">📅 每日记录</button>
     <button id="wrongBtn" style="background:#fff;color:#b45309;border:3px solid #f59e0b;box-shadow:none">📕 错题本 <span id="wrongCount"></span></button>
@@ -104,6 +105,52 @@ input[type=text],input[type=password],input[type=number]{font-family:inherit}
   </div>
  </div>
 
+ <div class="overlay" id="helpModal" style="display:none;z-index:25">
+  <div class="panel modalPanel" style="text-align:left;max-height:88vh;overflow-y:auto">
+   <h2 style="text-align:center">📖 玩法介绍</h2>
+   <div style="line-height:1.9;font-weight:700;font-size:16px">
+    <h3>🎯 怎么玩</h3>
+    👾 怪物从城堡那边走过来，<b>点怪物</b>用水枪打它。<br>
+    🔫 子弹打完会弹出数学题，<b>算对才能补满子弹</b>，答题时怪物还在往前走，算得越快越安全！答错扣2秒，超时扣1点生命。<br>
+    ❌ <b>打偏扣1点生命</b>，怪物还会加速，别乱点。怪物冲到跟前也扣生命。生命没了游戏结束。<br>
+    🌊 打退一波进下一波，每波有戴皇冠的BOSS，血厚奖励多。
+    <h3>🎁 道具（打怪掉落，点一下拾取）</h3>
+    ❤️ 回血 · ❄️ 全屏冰冻 · ⭐ 双倍分10秒 · 💣 炸弹清屏 · 🎁 武器箱换枪。道具7秒不捡就消失。
+    <h3>🔫 四把武器</h3>
+    🔫 水枪：单发，靠答题补弹。<br>
+    💦 双发水炮：一枪双弹。<br>
+    🧊 冰冻枪：打中让怪物减速。<br>
+    🏆 黄金加特林：按住扫射，火力最猛。特殊武器打完自动换回水枪。
+    <h3>⭐ 积分和商城</h3>
+    算对题、过波、打倒BOSS都得积分，难度越高积分越多（简单×1/中等×2/困难×3）。<br>
+    🛒 积分商城里能换家长设置的奖励，<b>兑换要家长输密码</b>（默认1234），孩子只能看。
+    <h3>📕 错题本和每日记录</h3>
+    答错和超时的题自动记进错题本，点「重做错题」练一遍，答对移出还加20积分。<br>
+    📅 每日记录能看今天答对多少、答错多少、正确率和错题。
+    <h3>👨‍👩‍👧 家长说明</h3>
+    🎓 年级按孩子实际年级选，1-6年级题目不一样；先简单，熟练了再中等、困难。<br>
+    🎁 奖励在「家长设置」里改名称和价格，密码默认1234，兑换也要家长输密码。<br>
+    📊 记录在主菜单「每日记录」和「错题本」里看，错题就是孩子要补的地方。<br>
+    🔒 游戏不联网、无广告、无内购，题目本地生成，存档只存在这台设备上。
+   </div>
+   <div style="text-align:center;margin-top:14px">
+    <button onclick="openGuide(true)" style="background:#fff;color:#b45309;border:3px solid #f59e0b;box-shadow:none">👀 重看新手引导</button>
+    <button onclick="document.getElementById('helpModal').style.display='none'">关闭</button>
+   </div>
+  </div>
+ </div>
+ <div class="overlay" id="guideModal" style="display:none;z-index:40">
+  <div class="panel" style="max-width:520px">
+   <div id="guideIcon" style="font-size:64px">👾🔫</div>
+   <h2 id="guideTitle">点怪物射击</h2>
+   <p id="guideText" style="font-size:17px;font-weight:700;line-height:1.8">怪物走过来，点它用水枪打。打偏扣生命，别乱点！</p>
+   <div id="guideDots" style="font-size:15px;font-weight:900;color:#92400e;margin:8px 0">● ○ ○</div>
+   <div style="display:flex;gap:10px;justify-content:center">
+    <button onclick="closeGuide()" style="background:#fff;color:#b45309;border:3px solid #f59e0b;box-shadow:none">跳过</button>
+    <button id="guideNextBtn" onclick="guideNext()">下一步 ▶</button>
+   </div>
+  </div>
+ </div>
  <div class="overlay" id="shopModal" style="display:none;z-index:20">
   <div class="panel modalPanel">
    <h2>🛒 积分商城</h2>
@@ -1445,6 +1492,25 @@ bindWrongUi();
  if(p){myPoints=p.points||0;menuGrade=p.grade||2;grade=menuGrade;diff=p.diff||"mid";}
  renderProfiles();menuStep(1);refreshWrongCount();savePoints();
 })();
+
+/* ---------- 玩法介绍 / 新手引导 ---------- */
+function openHelp(){$("helpModal").style.display="flex";}
+const GUIDE_STEPS=[
+ {icon:"👾🔫",title:"点怪物射击",text:"怪物从城堡走过来，点它用水枪打。打偏扣生命，别乱点！"},
+ {icon:"🧮🔫",title:"没子弹答题补弹",text:"子弹打完弹出数学题，算对才能补满。怪物还在走，算得越快越安全！"},
+ {icon:"⭐🎁",title:"答对得积分换奖励",text:"算对题得积分，能在商城换家长设置的奖励。答错的题进错题本，记得重做！"}
+];
+let guideIdx=0;
+function renderGuide(){
+ const g=GUIDE_STEPS[guideIdx];
+ $("guideIcon").textContent=g.icon;$("guideTitle").textContent=g.title;$("guideText").textContent=g.text;
+ $("guideDots").textContent=GUIDE_STEPS.map((_,i)=>i===guideIdx?"●":"○").join(" ");
+ $("guideNextBtn").textContent=guideIdx>=GUIDE_STEPS.length-1?"开始玩 ▶":"下一步 ▶";
+}
+function openGuide(manual){guideIdx=0;renderGuide();$("guideModal").style.display="flex";}
+function closeGuide(){$("guideModal").style.display="none";store.set("ks_guide_seen",1);}
+function guideNext(){if(guideIdx>=GUIDE_STEPS.length-1){closeGuide();}else{guideIdx++;renderGuide();}}
+if(!store.get("ks_guide_seen",0))openGuide(false);
 animate();
 </script>
 </body>
